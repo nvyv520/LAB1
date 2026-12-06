@@ -1,12 +1,11 @@
 import numpy as np
 
-
 # si no se especifica el tipo usa un rectangulo
-def ventana(N, tipo="rectangulo"):
+def ventana(N, tipo="rect"):
     n = np.arange(N)
 
     # no se usa la ventana y no modifica la señal
-    if tipo == "rectangulo":
+    if tipo == "rect":
         return np.ones(N)
     # es un caso borde al no poder dividir con 0, devuelve 1
     if N == 1:
@@ -48,6 +47,7 @@ def idft(X):
 
 
 def fft(x):
+    """FFT radix-2 recursiva, O(N log N). Si N es impar usa dft."""
     x = np.asarray(x, dtype=complex)
     N = len(x)
 
@@ -68,7 +68,7 @@ def fft(x):
     return np.concatenate([pares + giro, pares - giro])
 
 
-def espectro(x, fs, ventana="rectangulo", nfft=None):
+def espectro(x, fs, ventana="rect", nfft=None):
     x = np.asarray(x, dtype=float)
     N = len(x)
 
@@ -93,3 +93,13 @@ def espectro(x, fs, ventana="rectangulo", nfft=None):
     # se cambia de indice
     freqs = np.arange(m) * fs / nfft
     return freqs, amp
+
+
+def espectrograma(x, fs, N=1024, salto=512, tipo="hann"):
+    x = np.asarray(x, dtype=float)
+    w = ventana(N, tipo)
+    inicios = range(0, len(x) - N + 1, salto)
+    S = np.array([np.abs(fft(x[i:i + N] * w)[: N // 2 + 1]) for i in inicios]).T
+    t = (np.array(list(inicios)) + N / 2) / fs
+    f = np.arange(N // 2 + 1) * fs / N
+    return t, f, 20 * np.log10(S + 1e-12)
