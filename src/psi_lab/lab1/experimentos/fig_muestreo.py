@@ -1,10 +1,6 @@
-"""Figuras y tabla de la Tarea 1 y demo B1 (I1).
+"""Figuras y tabla de la Tarea 1 y demo B1.
 
 Formato del contrato: ``def figura_x(dir_salida) -> Path``.
-
-Sin ``np.fft`` ni ``scipy`` (solo se permiten en pruebas): el espectro sale de
-``dft.espectro`` (I2) cuando existe; mientras no, se usa una DFT matricial
-propia de NumPy (``_dft_lado``), que se puede borrar cuando llegue ``espectro``.
 """
 from __future__ import annotations
 
@@ -127,7 +123,7 @@ def figura_demo_b1(dir_salida) -> Path:
     """Demo B1: tono de 8 kHz a 44,1 kHz diezmado a 11 025 Hz.
 
     Sin anti-aliasing aparece en 3 025 Hz (= |8000 − 11025|); con el pasabajos
-    desaparece. El panel con filtro requiere ``filtros.fir_pasabajos`` (I4) y se
+    desaparece. El panel con filtro requiere ``filtros.fir_pasabajos`` y se
     omite con un aviso mientras no exista.
     """
     from ..caso_audio import remuestrear

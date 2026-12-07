@@ -10,11 +10,9 @@ import numpy as np
 from . import filtros
 
 # ======================================================================
-# §preprocesamiento (I1)
+# §preprocesamiento
 # ======================================================================
 
-# Especificación PROVISORIA del anti-aliasing: la definitiva es de I4
-# (tabla de la Tarea 4). Cuando llegue, solo cambian estas tres constantes.
 ANTIALIASING_FC_REL = 0.9      # fc = ANTIALIASING_FC_REL * fs_out / 2
 ANTIALIASING_N_COEF = 301      # impar
 ANTIALIASING_VENTANA = "hamming"
@@ -60,14 +58,13 @@ def remuestrear(x, fs_in, fs_out=11025, h=None):
     x : array 1D (mono), float.
     fs_in, fs_out : Hz. Requiere ``fs_out <= fs_in``.
     h : array 1D, opcional. Filtro FIR pasabajos, diseñado para ``fs_in``.
-        Si es None se diseña con ``filtros.fir_pasabajos`` (I4).
+        Si es None se diseña con ``filtros.fir_pasabajos`` .
 
     Retorna
     -------
     np.ndarray float64 mono a ``fs_out`` Hz, con ``ceil(len(x) * fs_out/fs_in)``
     muestras. Si ``fs_in/fs_out`` es entero, se diezma tomando cada M-ésima
-    muestra; en otro caso se interpola linealmente la señal ya filtrada (queda
-    como mejora posible usar un interpolador de mayor calidad).
+    muestra; en otro caso se interpola linealmente la señal ya filtrada.
     """
     x = np.asarray(x, dtype=np.float64)
     if x.ndim != 1:

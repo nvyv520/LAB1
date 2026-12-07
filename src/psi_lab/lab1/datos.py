@@ -1,4 +1,4 @@
-"""Datos del laboratorio (I1): canciones sintéticas, lectura de audio y descarga.
+"""Datos del laboratorio : canciones sintéticas, lectura de audio y descarga.
 
 Los audios nunca van a git: se guardan en ``destino`` (carpeta ``data/``,
 ignorada por git; en Docker es un volumen).

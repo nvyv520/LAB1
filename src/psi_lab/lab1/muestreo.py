@@ -1,7 +1,4 @@
-"""Tarea 1 · Muestreo y aliasing (I1).
-
-Solo NumPy. Unidades: Hz y segundos en la API pública.
-
+"""
 Deducción de ``frecuencia_alias``
 ---------------------------------
 Al muestrear con periodo T = 1/fs, el espectro de la señal muestreada es el
@@ -38,8 +35,8 @@ def muestrear(fun, fs: float, duracion: float):
     -------
     (t, x) : tuple[np.ndarray, np.ndarray]
         Ambos float64 de forma ``(N,)`` con ``N = floor(duracion*fs + 0.5)``
-        (redondeo al entero más cercano, .5 hacia arriba; decisión provisoria
-        del plan, sección 8.3). ``t[n] = n/fs``, de modo que ``t[0] = 0`` y el
+        (redondeo al entero más cercano, .5 hacia arriba).
+        ``t[n] = n/fs``, de modo que ``t[0] = 0`` y el
         instante ``duracion`` no se incluye.
     """
     if fs <= 0:
