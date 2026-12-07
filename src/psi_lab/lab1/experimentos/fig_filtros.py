@@ -9,7 +9,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .filtros import filtrar, fir_pasabajos, respuesta_frecuencia
+from psi_lab.lab1.filtros import (filtrar, fir_pasaaltos, fir_pasabajos, fir_pasabanda,
+                                  fir_rechazabanda, respuesta_frecuencia)
+
+
+FIG = Path("resultados/figuras")
+TAB = Path("resultados/tablas")
+FS = 1000 #frecuencia de muestreo de todos los experimentos
+FC = 100 #frecuencia de corte del pasabajos
 
 def medir_transicion_atenuacion(h, fs, fc, n=8192):
     """Mide ancho de transicion [Hz], atenuacion en la banda de rechazo [dB] de un pasabajos
@@ -35,15 +42,12 @@ def medir_transicion_atenuacion(h, fs, fc, n=8192):
     f_rechazo = f[(f > fc) & (A <= delta)].min() #primera f que rechaza
     return f_rechazo - f_paso, atenuacion_db
 
-def figura_tabla_pasabajos(carpeta, fc=100, fs=1000,
+def fig_pasabajos_ncoef_ventana(fc=FC, fs=FS,
                            lista_n=(21, 51, 101, 201),
                            ventanas=("rect", "hann", "hamming")):
 
     """|H(f)| en dB por n_coef y ventana + tabla de transición y atenuación."""
-    carpeta = Path(carpeta)
-    (carpeta / "figuras").mkdir(parents=True, exist_ok=True)
-    (carpeta / "tablas").mkdir(parents=True, exist_ok=True)
-
+   
     fig, ejes = plt.subplots(1, len(ventanas), figsize=(13, 4), sharey=True)
     filas = []
     for eje, v in zip(ejes, ventanas): #un panel por ventana
@@ -63,21 +67,19 @@ def figura_tabla_pasabajos(carpeta, fc=100, fs=1000,
     ejes[0].set_ylabel("|H(f)| [dB]")
     ejes[0].legend()
     fig.tight_layout()
-    fig.savefig(carpeta / "figuras" / "t4_pasabajos_ncoef_ventana.png", dpi=150)
+    fig.savefig(FIG / "t4_pasabajos_ncoef_ventana.png", dpi=150)
     plt.close(fig)
 
-    with open(carpeta / "tablas" / "t4_pasabajos_ncoef_ventana.csv", "w", newline="") as archivo:
+    with open(TAB / "t4_pasabajos_ncoef_ventana.csv", "w", newline="") as archivo:
         escritor = csv.writer(archivo)
         escritor.writerow(["ventana", "n_coef", "transicion_Hz",
                            "transicion_x_N_sobre_fs", "atenuacion_dB"])
         escritor.writerows(filas)
     return filas
 
-def figura_chirp(carpeta, fc=100, fs=1000, n_coef=101, duracion=2.0):
+def fig_chirp(fc=FC, fs=FS, n_coef=101, duracion=2.0):
     """chirp de 0 a fs/2 filtrado con el pasabajos: muestra donde actua el filtro"""
-    carpeta = Path(carpeta)
-    (carpeta / "figuras").mkdir(parents=True, exist_ok=True)
-
+    
     t = np.arange(int(duracion * fs)) / fs
     f_final = fs / 2 #chirp llega hasta nyquist
     x = np.cos(np.pi * f_final * t**2 / duracion) #fase = 2pi integral de f_inst dt
@@ -98,5 +100,42 @@ def figura_chirp(carpeta, fc=100, fs=1000, n_coef=101, duracion=2.0):
                                                   lambda ff: ff * duracion / f_final))
     eje_f.set_xlabel("frecuencia instantánea [Hz]")
     fig.tight_layout()
-    fig.savefig(carpeta / "figuras" / "t4_chirp_filtrado.png", dpi=150)
+    fig.savefig(FIG / "t4_chirp_filtrado.png", dpi=150)
     plt.close(fig)
+
+
+def fig_filtros_derivados(fc=FC, fs=FS, n_coef=101, f1=100, f2=200):
+    """los 4 tipos de filtro construidos desde el pasabajos"""
+    filtros = [ #(titulo, coeficientes) de cada filtro
+        (f"Pasabajos (fc = {fc} Hz)", fir_pasabajos(fc, fs, n_coef)),
+        ("Pasaaltos = δ − pasabajos", fir_pasaaltos(fc, fs, n_coef)),
+        (f"Pasabanda = pasabajos({f2}) − pasabajos({f1})", fir_pasabanda(f1, f2, fs, n_coef)),
+        ("Rechazabanda = δ − pasabanda", fir_rechazabanda(f1, f2, fs, n_coef)),
+    ]
+    fig, ejes = plt.subplots(2, 2, figsize=(11, 6), sharex=True, sharey=True)
+    for eje, (titulo, h) in zip(ejes.flat, filtros): #un panel por filtro
+        f, H = respuesta_frecuencia(h, fs)
+        eje.plot(f, 20 * np.log10(np.abs(H) + 1e-12))
+        eje.set_title(titulo)
+        eje.set_ylim(-100, 5)
+        eje.grid(alpha=0.3)
+    for eje in ejes[1]: #fila de abajo
+        eje.set_xlabel("f [Hz]")
+    for eje in ejes[:, 0]: #columna izquierda
+        eje.set_ylabel("|H(f)| [dB]")
+    fig.suptitle(f"Filtros FIR derivados del pasabajos (N = {n_coef}, Hamming)")
+    fig.tight_layout()
+    fig.savefig(FIG / "t4_filtros_derivados.png", dpi=150)
+    plt.close(fig)
+
+
+def main():
+    """crea las carpetas y genera todas las figuras y la tabla de la Tarea 4"""
+    FIG.mkdir(parents=True, exist_ok=True)
+    TAB.mkdir(parents=True, exist_ok=True)
+    fig_filtros_derivados(); fig_pasabajos_ncoef_ventana(); fig_chirp()
+    print("Figuras y tabla de la Tarea 4 guardadas en", FIG, "y", TAB)
+
+
+if __name__ == "__main__":
+    main()
