@@ -1,0 +1,35 @@
+# Integración continua: instala el paquete y corre las pruebas unitarias y de integración
+# (solo con señales sintéticas, sin descargar datos) en cada push a main y en cada Pull Request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # versión mínima y la siguiente, mientras el grupo acuerda una sola
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Instalar el paquete con dependencias de prueba
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+
+      - name: Correr las pruebas
+        run: python -m pytest

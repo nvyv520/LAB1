@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "psi-lab"
+version = "0.1.0"
+description = "Procesamiento de Señales e Imágenes (13318) · Laboratorio 1: del muestreo al filtrado (opción B, audio)"
+readme = "README.md"
+# Versión mínima provisoria: el grupo debe acordar una sola versión (Dockerfile y CI usan la misma)
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",       # caso aplicado: scipy.ndimage (máximos locales); en la parte común solo dentro de pruebas
+    "matplotlib>=3.8",   # figuras del informe
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# permite tener test_caso_audio.py en unit/ y en integration/ sin chocar
+addopts = ["--import-mode=importlib", "-ra"]
+# las pruebas corren aunque el paquete no esté instalado con pip
+pythonpath = ["src"]
+# un xfail que empieza a pasar marca error: obliga a quitar la marca de las pruebas de contrato
+xfail_strict = true
