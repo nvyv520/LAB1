@@ -105,7 +105,7 @@ def preprocesar(x, fs, h=None, fs_out=11025):
 # espectrograma (STFT) con el formato del contrato,
 # divide la señal en tramos y calcula el espectro de cada uno
 def espectrograma(x, fs, N=2048, H=512, ventana="hann"):
-    """STFT por tramos con np.fft.rfft
+    """STFT por tramos
 
     x: señal mono (n,), fs: Hz, N: largo del tramo, H: salto entre tramos
 

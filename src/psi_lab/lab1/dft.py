@@ -93,13 +93,3 @@ def espectro(x, fs, ventana="rect", nfft=None):
     # se cambia de indice
     freqs = np.arange(m) * fs / nfft
     return freqs, amp
-
-
-def espectrograma(x, fs, N=1024, salto=512, tipo="hann"):
-    x = np.asarray(x, dtype=float)
-    w = ventana(N, tipo)
-    inicios = range(0, len(x) - N + 1, salto)
-    S = np.array([np.abs(fft(x[i:i + N] * w)[: N // 2 + 1]) for i in inicios]).T
-    t = (np.array(list(inicios)) + N / 2) / fs
-    f = np.arange(N // 2 + 1) * fs / N
-    return t, f, 20 * np.log10(S + 1e-12)
