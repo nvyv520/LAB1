@@ -9,7 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .filtros import fir_pasabajos, respuesta_frecuencia
+from .filtros import filtrar, fir_pasabajos, respuesta_frecuencia
 
 def medir_transicion_atenuacion(h, fs, fc, n=8192):
     """Mide ancho de transicion [Hz], atenuacion en la banda de rechazo [dB] de un pasabajos
@@ -72,3 +72,31 @@ def figura_tabla_pasabajos(carpeta, fc=100, fs=1000,
                            "transicion_x_N_sobre_fs", "atenuacion_dB"])
         escritor.writerows(filas)
     return filas
+
+def figura_chirp(carpeta, fc=100, fs=1000, n_coef=101, duracion=2.0):
+    """chirp de 0 a fs/2 filtrado con el pasabajos: muestra donde actua el filtro"""
+    carpeta = Path(carpeta)
+    (carpeta / "figuras").mkdir(parents=True, exist_ok=True)
+
+    t = np.arange(int(duracion * fs)) / fs
+    f_final = fs / 2 #chirp llega hasta nyquist
+    x = np.cos(np.pi * f_final * t**2 / duracion) #fase = 2pi integral de f_inst dt
+    y = filtrar(x, fir_pasabajos(fc, fs, n_coef, "hamming"))
+    t_corte = fc * duracion / f_final  #instante en que el chirp cruza fc
+
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
+    ax1.plot(t, x, linewidth=0.6)
+    ax1.set_title(f"Chirp de 0 a {f_final:.0f} Hz (entrada)")
+    ax2.plot(t, y, linewidth=0.6, color="tab:red")
+    ax2.set_title(f"Salida del pasabajos (fc = {fc} Hz, N = {n_coef}, Hamming)")
+    for ax in (ax1, ax2):
+        ax.axvline(t_corte, color="gray", linestyle="--", linewidth=1)
+        ax.set_ylabel("amplitud")
+        ax.grid(alpha=0.3)
+    ax2.set_xlabel("t [s]")
+    eje_f = ax1.secondary_xaxis("top", functions=(lambda tt: tt * f_final / duracion,
+                                                  lambda ff: ff * duracion / f_final))
+    eje_f.set_xlabel("frecuencia instantánea [Hz]")
+    fig.tight_layout()
+    fig.savefig(carpeta / "figuras" / "t4_chirp_filtrado.png", dpi=150)
+    plt.close(fig)
