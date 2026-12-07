@@ -1,0 +1,16 @@
+#   docker compose run --rm tests
+#   docker compose run --rm lab1
+x-base: &base
+  build: .
+  volumes:
+    - ./data:/app/data               
+    - ./resultados:/app/resultados
+    - ./informe/figuras:/app/informe/figuras
+
+services:
+  tests:
+    <<: *base
+    command: ["pytest", "tests/lab1", "-q"]
+  lab1:
+    <<: *base
+    command: ["lab1"]
