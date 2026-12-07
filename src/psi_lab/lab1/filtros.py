@@ -2,29 +2,7 @@
 
 import numpy as np
 
-#Temporal, despues borrar
-def ventana(N, tipo="rect"):
-    n = np.arange(N)
-
-    # no se usa la ventana y no modifica la señal
-    if tipo == "rect":
-        return np.ones(N)
-    # es un caso borde al no poder dividir con 0, devuelve 1
-    if N == 1:
-        return np.ones(1)
-
-    # aplica hann
-    if tipo == "hann":
-        return 0.5 - 0.5 * np.cos(2 * np.pi * n / (N - 1))
-
-    # aplica hamming
-    if tipo == "hamming":
-        return 0.54 - 0.46 * np.cos(2 * np.pi * n / (N - 1))
-
-    # ninguno de los casos anteriores
-    raise ValueError(f"ventana desconocida: {tipo}")
-
-_ventana = ventana
+from .dft import _ventana
 
 def fir_pasabajos(fc, fs, n_coef, ventana="hamming"):
     """Sinc truncada y enventanada, normalizada a ganancia 1 en DC."""
