@@ -1,2 +1,27 @@
+# Entornos y cachés de Python
 .venv/
+venv/
 __pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Editores
+.idea/
+.vscode/
+
+# Datos del caso aplicado: no se versionan, los descarga o genera datos.py
+data/
+*.mp3
+*.wav
+*.flac
+*.ogg
+
+# Resultados generados por el servicio lab1 (se regeneran con docker compose run --rm lab1)
+resultados/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
