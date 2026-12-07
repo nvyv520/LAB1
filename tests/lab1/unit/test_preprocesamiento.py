@@ -108,15 +108,12 @@ def test_remuestrear_valida_entradas():
         remuestrear(np.zeros(10), 0, 11025)
 
 
-def test_remuestrear_sin_filtro_disponible_falla_claro():
-    """Mientras filtros.py sea el esqueleto, h=None debe fallar explícitamente."""
-    try:
-        filtros.fir_pasabajos(1, 2, 3, "hamming")
-    except NotImplementedError:
-        with pytest.raises(NotImplementedError):
-            remuestrear(np.zeros(100), 44100, 11025)
-    else:
-        pytest.skip("filtros.py real presente")
+def test_remuestrear_con_filtro_real_atenua_8khz(tono):
+    """Sin monkeypatch: usa filtros.fir_pasabajos y filtros.filtrar reales (I4)."""
+    x = tono(8000, 44100, 1.0)
+    y = remuestrear(x, 44100, 11025)  # h=None -> filtro real
+    assert len(y) == 11025
+    assert np.max(np.abs(y[200:-200])) < 0.01
 
 
 # ------------------------------------------------------------------ preprocesar
