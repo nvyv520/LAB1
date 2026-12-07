@@ -1,12 +1,19 @@
 """Figuras y tablas de filtros FIR por ventana"""
 
+import csv
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
 import numpy as np
 
 from .filtros import fir_pasabajos, respuesta_frecuencia
 
 def medir_transicion_atenuacion(h, fs, fc, n=8192):
     """Mide ancho de transicion [Hz], atenuacion en la banda de rechazo [dB] de un pasabajos
-    
+
     n = 8192 puntos: paso fs/(2n) = 0,06 Hz con fs = 1000, suficiente para medir
     la transicion mas angosta (~4,6 Hz) con error < 2 % y no perder la cima de los lobulos
     """
@@ -27,3 +34,41 @@ def medir_transicion_atenuacion(h, fs, fc, n=8192):
     f_paso = f[(f < fc) & (A >= 1 - delta)].max() #ultima f que pasa bien
     f_rechazo = f[(f > fc) & (A <= delta)].min() #primera f que rechaza
     return f_rechazo - f_paso, atenuacion_db
+
+def figura_tabla_pasabajos(carpeta, fc=100, fs=1000,
+                           lista_n=(21, 51, 101, 201),
+                           ventanas=("rect", "hann", "hamming")):
+
+    """|H(f)| en dB por n_coef y ventana + tabla de transición y atenuación."""
+    carpeta = Path(carpeta)
+    (carpeta / "figuras").mkdir(parents=True, exist_ok=True)
+    (carpeta / "tablas").mkdir(parents=True, exist_ok=True)
+
+    fig, ejes = plt.subplots(1, len(ventanas), figsize=(13, 4), sharey=True)
+    filas = []
+    for eje, v in zip(ejes, ventanas): #un panel por ventana
+        for n_coef in lista_n: #una curva por N
+            h = fir_pasabajos(fc, fs, n_coef, v)
+            f, H = respuesta_frecuencia(h, fs)
+            eje.plot(f, 20 * np.log10(np.abs(H) + 1e-12), label=f"N = {n_coef}")
+            ancho, aten = medir_transicion_atenuacion(h, fs, fc)
+            filas.append([v, n_coef, float(round(ancho, 1)),
+                          float(round(ancho * n_coef / fs, 2)), float(round(aten, 1))])
+        eje.axvline(fc, color="gray", linestyle="--", linewidth=1)  #linea en fc
+        eje.set_title(f"Ventana {v}")
+        eje.set_xlabel("f [Hz]")
+        eje.set_xlim(0, fs / 2)
+        eje.set_ylim(-100, 5)
+        eje.grid(alpha=0.3)
+    ejes[0].set_ylabel("|H(f)| [dB]")
+    ejes[0].legend()
+    fig.tight_layout()
+    fig.savefig(carpeta / "figuras" / "t4_pasabajos_ncoef_ventana.png", dpi=150)
+    plt.close(fig)
+
+    with open(carpeta / "tablas" / "t4_pasabajos_ncoef_ventana.csv", "w", newline="") as archivo:
+        escritor = csv.writer(archivo)
+        escritor.writerow(["ventana", "n_coef", "transicion_Hz",
+                           "transicion_x_N_sobre_fs", "atenuacion_dB"])
+        escritor.writerows(filas)
+    return filas
