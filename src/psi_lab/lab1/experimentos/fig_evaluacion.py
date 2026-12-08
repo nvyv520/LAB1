@@ -11,13 +11,11 @@ import matplotlib.pyplot as plt
 
 from psi_lab.lab1.caso_audio import buscar, construir_base, espectrograma, preprocesar, constelacion
 from psi_lab.lab1.datos import cargar_audio, descargar_canciones
-
-FS = 11025 #frecuencia de muestreo despues de preprocesar
-H = 512 #salto entre tramos del espectrograma
+from psi_lab.lab1.config import FS, H
 
 FIG = Path("resultados/figuras")
 TAB = Path("resultados/tablas")
-DATOS = Path("datos") #carpeta donde se descargan las canciones
+DATOS = Path("data") #carpeta donde se descargan las canciones
 
 def agregar_ruido(x, snr_db, rng):
     """suma ruido blanco gaussiano a x con la SNR pedida (en dB)"""
