@@ -3,7 +3,7 @@
 x-base: &base
   build: .
   volumes:
-    - ./data:/app/data               
+    - ./data:/app/data
     - ./resultados:/app/resultados
     - ./informe/figuras:/app/informe/figuras
 
@@ -14,3 +14,6 @@ services:
   lab1:
     <<: *base
     command: ["lab1"]
+    environment:
+      PSI_LAB_N: ${PSI_LAB_N:-30}
+      PSI_LAB_SINTETICAS: ${PSI_LAB_SINTETICAS:-0}
