@@ -1,12 +1,21 @@
 """evaluacion del reconocedor de audio: exactitud y error en el segundo de inicio"""
 
 import numpy as np
+import csv
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 from scipy.ndimage import maximum_filter
 from psi_lab.lab1.caso_audio import buscar, construir_base, espectrograma
 
 FS = 11025 #frecuencia de muestreo despues de preprocesar
 H = 512 #salto entre tramos del espectrograma
+
+FIG = Path("resultados/figuras")
+TAB = Path("resultados/tablas")
 
 def agregar_ruido(x, snr_db, rng):
     """suma ruido blanco gaussiano a x con la SNR pedida (en dB)"""
@@ -55,3 +64,31 @@ def evaluar(canciones, tabla, duraciones=(2, 5, 10), snrs=(10, 0, -5),
                         float(np.median(errores)) if errores else float("nan"),
                         float(np.max(errores)) if errores else float("nan")])
     return filas
+
+def guardar_tabla(filas):
+    """guarda los resultados de evaluar en resultados/tablas/b6_evaluacion.csv"""
+    with open(TAB / "b6_evaluacion.csv", "w", newline="") as archivo:
+        escritor = csv.writer(archivo)
+        escritor.writerow(["duracion_s", "snr_db", "n", "exactitud", "err_mediana_s", "err_max_s"])
+        escritor.writerows(filas)
+
+def fig_evaluacion(filas):
+    """exactitud y error mediano de inicio vs SNR, una curva por duracion"""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
+    for dur in sorted(set(f[0] for f in filas)): #una curva por duracion
+        sub = [f for f in filas if f[0] == dur]
+        snr = [f[1] for f in sub]
+        ax1.plot(snr, [100 * f[3] for f in sub], "o-", label=f"{dur} s")
+        ax2.plot(snr, [1000 * f[4] for f in sub], "o-", label=f"{dur} s")
+    ax2.axhline(1000 * H / FS, color="gray", linestyle="--", linewidth=1, label="salto H/fs") #resolucion temporal de espectrograma
+    ax1.set_ylabel("exactitud [%]")
+    ax1.set_ylim(0, 105)
+    ax2.set_ylabel("error mediano de inicio [ms]")
+    for ax in (ax1, ax2):
+        ax.set_xlabel("SNR [dB]")
+        ax.grid(alpha=0.3)
+        ax.legend()
+    fig.tight_layout()
+    fig.savefig(FIG / "b6_evaluacion.png", dpi=150)
+    plt.close(fig)
+    
