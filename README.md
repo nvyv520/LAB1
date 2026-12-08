@@ -153,3 +153,11 @@ Se genera con `python -m psi_lab.lab1.experimentos.fig_evaluacion`: fragmentos d
 | `filtros.py` | `fir_rechazabanda(f1, f2, fs, n_coef, ventana="hamming")` | f1 < f2 en Hz; n_coef **impar** | h: (n_coef,) float |
 | `filtros.py` | `respuesta_frecuencia(h, fs, n=4096)` | h: (M,) float; fs en Hz; n: int | `(f, H)`: f en Hz (n,) de 0 a fs/2; H (n,) complejo |
 | `filtros.py` | `filtrar(x, h)` | x: (N,) float; h: (M,) float | y: (N,) float, retardo (M−1)/2 compensado |
+| `caso_audio.py` | `huellas(picos, fan_out=10, dt_min=1, dt_max=63, df_max=150)` | picos: (n_picos, 2) int (tramo, bin) de `constelacion`; zona objetivo en tramos y bins | lista de `(hash, t1)`, hash = `(f1, f2, t2 − t1)` en bins y tramos |
+| `caso_audio.py` | `agregar_cancion(tabla, id_cancion, picos)` | tabla: dict; id_cancion: int; picos de la canción | int: hashes agregados; modifica `tabla` |
+| `caso_audio.py` | `construir_base(lista_picos)` | lista con los picos de cada canción (el id es la posición) | tabla: dict hash → lista de `(id_cancion, t1)` |
+| `caso_audio.py` | `desfases_por_cancion(tabla, picos)` | tabla de `construir_base`; picos del fragmento | dict id_cancion → (k,) int64, desfases t_canción − t_fragmento en tramos |
+| `caso_audio.py` | `buscar(tabla, picos, fs=11025, H=512)` | tabla; picos del fragmento; fs en Hz; H en muestras | `(id, inicio_s, votos, segundo)`: id = −1 si no hay coincidencias; inicio en s |
+| `caso_audio.py` | `picos_de_audio(x, fs)` | x: (n,) o (n, canales); fs en Hz | picos: (n_picos, 2) int (tramo, bin) |
+| `caso_audio.py` | `indexar(canciones, fs)` | lista de audios; fs en Hz | tabla: dict hash → lista de `(id_cancion, t1)` |
+| `caso_audio.py` | `reconocer(fragmento, fs, base)` | fragmento: (n,) o (n, canales); fs en Hz; base de `indexar` | `(id_cancion, segundo_inicio, puntaje)` |
