@@ -2,6 +2,7 @@
 
 import numpy as np
 import csv
+import os
 from pathlib import Path
 
 import matplotlib
@@ -9,13 +10,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from scipy.ndimage import maximum_filter
-from psi_lab.lab1.caso_audio import buscar, construir_base, espectrograma
+from psi_lab.lab1.caso_audio import buscar, construir_base, espectrograma, preprocesar
+from psi_lab.lab1.datos import cargar_audio, descargar_canciones
 
 FS = 11025 #frecuencia de muestreo despues de preprocesar
 H = 512 #salto entre tramos del espectrograma
 
 FIG = Path("resultados/figuras")
 TAB = Path("resultados/tablas")
+DATOS = Path("datos") #carpeta donde se descargan las canciones
 
 def agregar_ruido(x, snr_db, rng):
     """suma ruido blanco gaussiano a x con la SNR pedida (en dB)"""
@@ -92,3 +95,21 @@ def fig_evaluacion(filas):
     fig.savefig(FIG / "b6_evaluacion.png", dpi=150)
     plt.close(fig)
     
+def main():
+    """carga las canciones, construye la base y evalua el reconocedor"""
+    FIG.mkdir(parents=True, exist_ok=True)
+    TAB.mkdir(parents=True, exist_ok=True)
+    n= int(os.environ.get("PSI_LAB_N", "30")) #cantidad de canciones
+    sinteticas = os.environ.get("PSI_LAB_SINTETICAS", "0") == "1" #1: no descarga nada
+
+    rutas = descargar_canciones(DATOS, n, sinteticas=sinteticas)
+    canciones = [preprocesar(*cargar_audio(r)) for r in rutas]
+    tabla = construir_base([picos_de(c) for c in canciones])
+
+    filas = evaluar(canciones, tabla)
+    guardar_tabla(filas)
+    fig_evaluacion(filas)
+    print(f"Evaluacion con {len(canciones)} canciones guardada en", FIG, "y", TAB)
+
+if __name__ == "__main__":
+    main()
