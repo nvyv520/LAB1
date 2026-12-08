@@ -8,7 +8,7 @@ RUN apt-get update \
 WORKDIR /app
 COPY pyproject.toml ./
 COPY src ./src
-RUN pip install --no-cache-dir -e ".[dev]"
+RUN pip install --no-cache-dir -e ".[test]"
 COPY . .
 
 ENV MPLBACKEND=Agg \

@@ -39,6 +39,14 @@ Para generar todas las figuras y tablas del laboratorio (quedan en `resultados/`
 docker compose run --rm lab1
 ```
 
+La evaluacion del caso B descarga canciones de FMA (~7,2 GB la primera vez, quedan en `data/`).
+Para probar rapido sin descargar:
+
+```bash
+PSI_LAB_SINTETICAS=1 docker compose run --rm lab1   # canciones sinteticas
+PSI_LAB_N=50 docker compose run --rm lab1           # cantidad de canciones (por defecto 30)
+```
+
 ## Espectrograma
 
 Ubicado en `caso_audio.py` divide la señal en tramos y aplica una ventana de Hann a cada uno, calculando su espectro con el uso de `np.fft.rfft`.
@@ -55,6 +63,21 @@ Se generan 4 figuras en `resultados/figuras/`:
 - `t2_relleno_ceros.png`: relleno con ceros
 - `t2_fuga_ventanas.png`: fuga espectral con ventana rectangular vs Hann
 
+## Tarea 4
+
+Se generan con `python -m psi_lab.lab1.experimentos.fig_filtros`:
+- `t4_filtros_derivados.png`: pasaaltos, pasabanda y rechazabanda obtenidos desde el pasabajos
+- `t4_pasabajos_ncoef_ventana.png` y `resultados/tablas/t4_pasabajos_ncoef_ventana.csv`: |H(f)| en dB para N = 21, 51, 101, 201 y ventanas rect, Hann y Hamming, con ancho de transición y atenuación
+- `t4_chirp_filtrado.png`: chirp de 0 a 500 Hz filtrado con el pasabajos (fc = 100 Hz)
+
+## Evaluacion del caso B
+
+Se genera con `python -m psi_lab.lab1.experimentos.fig_evaluacion`: fragmentos de 2, 5 y 10 s en posiciones aleatorias con ruido blanco a SNR de 10, 0 y −5 dB (50 por condición, semilla fija). Reporta exactitud y error en el segundo de inicio en `b6_evaluacion.csv` y `b6_evaluacion.png`.
+
+## Reproducir todo
+
+`python -m psi_lab.lab1.reproducir` (o `docker compose run --rm lab1`) regenera todas las figuras y tablas en `resultados/`.
+
 ## Funciones 
 
 | Archivo | Función | Entrada | Salida |
@@ -65,3 +88,9 @@ Se generan 4 figuras en `resultados/figuras/`:
 | `dft.py` | `fft(x)` | x: (N,), radix-2 si N es potencia de 2 | X: (N,) complejo |
 | `dft.py` | `espectro(x, fs, ventana="rect", nfft=None)` | x: (n,) real; fs en Hz; nfft ≥ n rellena con ceros | `(f, A)`: f en Hz (nfft//2+1,), A amplitud de un lado |
 | `caso_audio.py` | `espectrograma(x, fs, N=2048, H=512, ventana="hann")` | x: (n,) mono; fs en Hz; N y H en muestras | `(t, f, S)`: t en s (n_tramos,), f en Hz (N//2+1,), S float64 ≥ 0 (n_bins, n_tramos), magnitud lineal |
+| `filtros.py` | `fir_pasabajos(fc, fs, n_coef, ventana="hamming")` | fc, fs en Hz (0 < fc < fs/2); n_coef: int; ventana: `"rect"`, `"hann"` o `"hamming"` | h: (n_coef,) float, simétrico, suma 1 |
+| `filtros.py` | `fir_pasaaltos(fc, fs, n_coef, ventana="hamming")` | igual que el pasabajos; n_coef **impar** | h: (n_coef,) float |
+| `filtros.py` | `fir_pasabanda(f1, f2, fs, n_coef, ventana="hamming")` | f1 < f2 en Hz; fs en Hz; n_coef: int | h: (n_coef,) float |
+| `filtros.py` | `fir_rechazabanda(f1, f2, fs, n_coef, ventana="hamming")` | f1 < f2 en Hz; n_coef **impar** | h: (n_coef,) float |
+| `filtros.py` | `respuesta_frecuencia(h, fs, n=4096)` | h: (M,) float; fs en Hz; n: int | `(f, H)`: f en Hz (n,) de 0 a fs/2; H (n,) complejo |
+| `filtros.py` | `filtrar(x, h)` | x: (N,) float; h: (M,) float | y: (N,) float, retardo (M−1)/2 compensado |

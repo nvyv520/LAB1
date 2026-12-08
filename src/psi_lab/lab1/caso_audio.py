@@ -6,8 +6,9 @@ búsqueda por histograma de desfases -> evaluación.
 """
 
 import numpy as np
+from scipy.ndimage import maximum_filter
 
-from . import filtros
+from . import config, filtros
 from psi_lab.lab1.dft import ventana as _ventana
 
 # ======================================================================
@@ -49,7 +50,7 @@ def _filtro_antialiasing(fs_in, fs_out):
     )
 
 
-def remuestrear(x, fs_in, fs_out=11025, h=None):
+def remuestrear(x, fs_in, fs_out=config.FS, h=None):
     """Reduce la frecuencia de muestreo de ``x`` de ``fs_in`` a ``fs_out``.
 
     Primero se filtra con un pasabajos (anti-aliasing) y luego se diezma;
@@ -93,7 +94,7 @@ def remuestrear(x, fs_in, fs_out=11025, h=None):
     return np.interp(pos, np.arange(len(y)), y)
 
 
-def preprocesar(x, fs, h=None, fs_out=11025):
+def preprocesar(x, fs, h=None, fs_out=config.FS):
     """Etapa 1 del pipeline: audio ``(x, fs)`` -> mono a ``fs_out`` Hz."""
     return remuestrear(a_mono(x), fs, fs_out, h)
 
@@ -104,7 +105,7 @@ def preprocesar(x, fs, h=None, fs_out=11025):
 
 # espectrograma (STFT) con el formato del contrato,
 # divide la señal en tramos y calcula el espectro de cada uno
-def espectrograma(x, fs, N=2048, H=512, ventana="hann"):
+def espectrograma(x, fs, N=config.N, H=config.H, ventana=config.VENTANA):
     """STFT por tramos
 
     x: señal mono (n,), fs: Hz, N: largo del tramo, H: salto entre tramos
@@ -137,9 +138,40 @@ def espectrograma(x, fs, N=2048, H=512, ventana="hann"):
     return t, f, S
 
 
+# constelacion
+
+def constelacion(S, vecindad=config.VECINDAD, umbral=config.UMBRAL_DB):
+    """Maximos locales del espectrograma por sobre un umbral
+
+    S: (n_bins, n_tramos) float >= 0, magnitud lineal (salida de espectrograma)
+    vecindad: (alto en bins, ancho en tramos) de la zona donde el pico debe ser maximo
+    umbral: dB que el pico debe superar a la mediana de S
+
+    Retorna picos: (n_picos, 2) int64, (tramo, bin), ordenados por tramo y luego por bin
+    """
+    S = np.asarray(S, dtype=float)
+    if S.ndim != 2:
+        raise ValueError("S debe tener forma (n_bins, n_tramos)")
+
+    # en dB el umbral queda relativo al nivel tipico de la cancion,
+    # asi no depende del volumen de la grabacion
+    S_db = 20 * np.log10(S + 1e-12)
+    piso = np.median(S_db)
+
+    # un punto es pico si es el maximo de su vecindad y sobresale del piso
+    vecino_max = maximum_filter(S_db, size=vecindad, mode="nearest")
+    es_pico = (S_db == vecino_max) & (S_db > piso + umbral)
+
+    bins, tramos = np.nonzero(es_pico)
+    picos = np.column_stack([tramos, bins]).astype(np.int64)
+
+    # mismo orden que espera huellas
+    return picos[np.lexsort((picos[:, 1], picos[:, 0]))]
+
+
 # huellas
 # cada pico ancla se empareja con picos de una zona posterior
-def huellas(picos, fan_out=10, dt_min=1, dt_max=63, df_max=150):
+def huellas(picos, fan_out=config.F, dt_min=config.DT_MIN, dt_max=config.DT_MAX, df_max=config.DF_MAX):
     """Hashes de pares de picos (Wang, 2003)
 
     picos: (n_picos, 2) int, (tramo, bin), salida de la constelacion
@@ -218,7 +250,7 @@ def desfases_por_cancion(tabla, picos, **params):
     return {id_: np.asarray(d, dtype=np.int64) for id_, d in desfases.items()}
 
 
-def buscar(tabla, picos, fs=11025, H=512, **params):
+def buscar(tabla, picos, fs=config.FS, H=config.H, **params):
     """ Identifica un fragmento y el segundo en que empieza
 
     tabla: base de huellas, picos: (n_picos, 2) int, (tramo, bin) del fragmento
@@ -260,3 +292,49 @@ def buscar(tabla, picos, fs=11025, H=512, **params):
     # desfase en tramos (a segundos)
     inicio = mejor_desf[ganador] * H / fs
     return ganador, float(inicio), votos[ganador], segundo
+
+
+
+# reconocer
+
+#picos de un audio: todo lo anterior a las huellas
+def picos_de_audio(x, fs):
+    """ Preprocesa el audio, calcula su espectrograma y saca la constelacion
+
+    x: audio (n, ) o (n, canales), fs: Hz
+
+    Retorna picos: (n_picos, 2) int, (tramo, bin)
+    """
+    # mono y a 11025 Hz
+    y = preprocesar(x, fs)
+
+    # espectrograma y maximos locales
+    _, _, S = espectrograma(y, config.FS)
+    return constelacion(S)
+
+
+# indexar
+def indexar(canciones, fs):
+    """ canciones: lista de audios, el id de cada cancion es su posicion
+    fs: Hz de los audios
+
+    Retorna tabla: dict hash -> lista de (id_cancion, t1)
+    """
+    lista_picos = []
+    for x in canciones:
+        lista_picos.append(picos_de_audio(x, fs))
+    return construir_base(lista_picos)
+
+
+# reconocer de que cancion es un fragmento y en que segundo empieza
+def reconocer(fragmento, fs, base):
+    """ fragmento: audio (n, ) o (n, canales), fs: Hz, base: tabla de indexar
+
+    Retorna (id_cancion, segundo_inicio, puntaje):
+        id_cancion: indice de la cancion reconocida (-1 si no hay coincidencias)
+        segundo_inicio: segundo de la cancion donde empieza el fragmento
+        puntaje: coincidencias con el mismo desfase
+    """
+    picos = picos_de_audio(fragmento, fs)
+    id_cancion, inicio_s, votos, _ = buscar(base, picos)
+    return id_cancion, inicio_s, votos
