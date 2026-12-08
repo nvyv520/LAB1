@@ -8,30 +8,36 @@ from scipy.signal import resample_poly
 from psi_lab.lab1.datos import cargar_audio
 from psi_lab.lab1.caso_audio import espectrograma
 
-RUTA = "datos/cancion.mp3"
+# archivo de la cancion, fs a la que queremos bajar y carpeta de figuras
+RUTA = "data/cancion.mp3"
 FS_OBJETIVO = 11025
 CARPETA = Path("resultados/figuras")
 
 
+# carga la cancion, calcula cuanta energia queda bajo 5512,5 Hz y guarda las figuras
 def main():
     CARPETA.mkdir(parents=True, exist_ok=True)
 
     # Cargar y pasar a mono
     x, fs0 = cargar_audio(RUTA)
     print("fs original:", fs0, "Hz | duración:", round(len(x) / fs0, 1), "s | forma:", x.shape)
+    # si es estereo se promedian los dos canales
     if x.ndim == 2:
         x = x.mean(axis=1)
 
     # Espectro promedio de potencia a la fs original
     t, f, S = espectrograma(x, fs0)
+    # potencia de cada bin promediada en todos los tramos
     P = (S ** 2).mean(axis=1)
 
     # Energía bajo la Nyquist de 11 025 Hz
     f_nyq = FS_OBJETIVO / 2
+    # porcentaje de la potencia total que queda bajo la nyquist
     porcentaje = 100 * P[f <= f_nyq].sum() / P.sum()
     print(f"Energía bajo {f_nyq} Hz: {porcentaje:.2f} %")
 
     # Figura 1: espectro promedio en dB
+    # se normaliza al maximo para que el pico quede en 0 dB
     P_db = 10 * np.log10(P / P.max() + 1e-12)
     plt.figure(figsize=(8, 4))
     plt.plot(f, P_db)
@@ -47,8 +53,10 @@ def main():
     plt.close()
 
     # Figura 2: espectrograma de 30 s a 11 025 Hz
+    # se baja la señal a 11025 Hz y se toman los primeros 30 s
     x11 = resample_poly(x, FS_OBJETIVO, fs0)[: 30 * FS_OBJETIVO]
     t2, f2, S2 = espectrograma(x11, FS_OBJETIVO)
+    # magnitud en dB relativa al maximo, se muestra solo hasta -80 dB
     S2_db = 20 * np.log10(S2 / S2.max() + 1e-12)
     plt.figure(figsize=(10, 4))
     plt.pcolormesh(t2, f2, S2_db, shading="auto", vmin=-80, vmax=0)
