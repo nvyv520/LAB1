@@ -6,6 +6,7 @@ búsqueda por histograma de desfases -> evaluación.
 """
 
 import numpy as np
+from scipy.ndimage import maximum_filter
 
 from . import filtros
 from psi_lab.lab1.dft import ventana as _ventana
@@ -135,6 +136,41 @@ def espectrograma(x, fs, N=2048, H=512, ventana="hann"):
     t = (np.arange(n_tramos) * H + N / 2) / fs
     f = np.arange(N // 2 + 1) * fs / N
     return t, f, S
+
+
+# constelacion
+# valores iniciales: la vecindad y el umbral se ajustan con experimentos
+VECINDAD = (21, 11)      # (bins, tramos) -> ~113 Hz x ~0.5 s con fs = 11025, N = 2048, H = 512
+UMBRAL_DB = 10.0         # dB sobre la mediana del espectrograma
+
+
+def constelacion(S, vecindad=VECINDAD, umbral=UMBRAL_DB):
+    """Maximos locales del espectrograma por sobre un umbral
+
+    S: (n_bins, n_tramos) float >= 0, magnitud lineal (salida de espectrograma)
+    vecindad: (alto en bins, ancho en tramos) de la zona donde el pico debe ser maximo
+    umbral: dB que el pico debe superar a la mediana de S
+
+    Retorna picos: (n_picos, 2) int64, (tramo, bin), ordenados por tramo y luego por bin
+    """
+    S = np.asarray(S, dtype=float)
+    if S.ndim != 2:
+        raise ValueError("S debe tener forma (n_bins, n_tramos)")
+
+    # en dB el umbral queda relativo al nivel tipico de la cancion,
+    # asi no depende del volumen de la grabacion
+    S_db = 20 * np.log10(S + 1e-12)
+    piso = np.median(S_db)
+
+    # un punto es pico si es el maximo de su vecindad y sobresale del piso
+    vecino_max = maximum_filter(S_db, size=vecindad, mode="nearest")
+    es_pico = (S_db == vecino_max) & (S_db > piso + umbral)
+
+    bins, tramos = np.nonzero(es_pico)
+    picos = np.column_stack([tramos, bins]).astype(np.int64)
+
+    # mismo orden que espera huellas
+    return picos[np.lexsort((picos[:, 1], picos[:, 0]))]
 
 
 # huellas

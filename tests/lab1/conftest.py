@@ -69,3 +69,26 @@ def espectrograma_sintetico():
     t = (np.arange(n_tramos) * H + N / 2) / fs
     f = np.arange(n_bins) * fs / N
     return {"t": t, "f": f, "S": S, "picos": picos}
+
+
+#  picos_sinteticos
+
+@pytest.fixture
+def picos_sinteticos():
+    """Constelacion falsa para probar sin la real
+
+    Parametros: fs = 11025 Hz, N = 2048, H = 512 -> bins 0 a 1024
+
+    Retorna picos: (n_picos, 2) int64, (tramo, bin), ordenados por tramo y luego por bin,
+    con unos 20 picos por segundo en 300 tramos (~14 s)
+    """
+    rng = np.random.default_rng(1)
+    n_tramos, n_bins = 300, 1025
+
+    # alrededor de un pico por tramo, en bins al azar sin repetir dentro del tramo
+    picos = []
+    for tramo in range(n_tramos):
+        for b in rng.choice(np.arange(10, n_bins), size=rng.integers(0, 3), replace=False):
+            picos.append((tramo, int(b)))
+    picos = np.array(picos, dtype=np.int64)
+    return picos[np.lexsort((picos[:, 1], picos[:, 0]))]
