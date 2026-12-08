@@ -55,6 +55,14 @@ Usa N = 2048, H = 512 y fs = 11025 Hz
 
 Cuenta con una resolucion en frecuencia de Δf = fs/N ≈ 5,4 Hz, lo cual es suficiente para separar notas cercanas. Cada tramo dura N/fs ≈ 186 ms y el paso entre cada uno es de H/fs ≈ 46 ms
 
+## Constelación
+
+Ubicada en `caso_audio.py`, toma como picos los máximos locales del espectrograma en una vecindad de 21 bins × 11 tramos (≈ 113 Hz × 0,5 s) que superan en 10 dB la mediana del espectrograma en dB. Como el umbral es relativo, el resultado no depende del volumen. Los valores están en `config.py`.
+
+Se generan con `python -m psi_lab.lab1.experimentos.fig_constelacion`:
+- `b3_constelacion.png`: picos sobre el espectrograma de los primeros 10 s de una canción
+- `b3_barrido_constelacion.png` y `resultados/tablas/b3_barrido_constelacion.csv`: picos por segundo, tamaño de la base y exactitud (fragmentos de 2 s con SNR 0 dB) para 4 vecindades y 4 umbrales
+
 ## Tarea 2
 
 Se generan 4 figuras en `resultados/figuras/`:
@@ -62,6 +70,12 @@ Se generan 4 figuras en `resultados/figuras/`:
 - `t2_resolucion.png`: tonos de 50 y 52 Hz con distintas duraciones (Δf = 1/T)
 - `t2_relleno_ceros.png`: relleno con ceros
 - `t2_fuga_ventanas.png`: fuga espectral con ventana rectangular vs Hann
+
+## Tarea 3
+
+Se generan con `python -m psi_lab.lab1.experimentos.fig_convolucion`:
+- `t3_circular_vs_lineal.png`: convolución lineal vs circular sin relleno con ceros (la cola de la lineal se suma al inicio de la circular)
+- `t3_tiempos_convolucion.png` y `resultados/tablas/t3_tiempos_convolucion.csv`: tiempo y cantidad de multiplicaciones de la convolución directa vs vía FFT, según el largo del filtro
 
 ## Tarea 4
 
@@ -88,6 +102,9 @@ Se genera con `python -m psi_lab.lab1.experimentos.fig_evaluacion`: fragmentos d
 | `dft.py` | `fft(x)` | x: (N,), radix-2 si N es potencia de 2 | X: (N,) complejo |
 | `dft.py` | `espectro(x, fs, ventana="rect", nfft=None)` | x: (n,) real; fs en Hz; nfft ≥ n rellena con ceros | `(f, A)`: f en Hz (nfft//2+1,), A amplitud de un lado |
 | `caso_audio.py` | `espectrograma(x, fs, N=2048, H=512, ventana="hann")` | x: (n,) mono; fs en Hz; N y H en muestras | `(t, f, S)`: t en s (n_tramos,), f en Hz (N//2+1,), S float64 ≥ 0 (n_bins, n_tramos), magnitud lineal |
+| `convolucion.py` | `convolucion_directa(x, h)` | x: (N,), h: (M,), reales o complejos | y: (N+M−1,), convolución lineal por definición |
+| `convolucion.py` | `convolucion_fft(x, h, rellenar=True)` | x: (N,), h: (M,); rellenar=False calcula la circular | y: (N+M−1,) lineal, o (max(N, M),) circular; real si las entradas son reales |
+| `caso_audio.py` | `constelacion(S, vecindad=(21, 11), umbral=10.0)` | S: (n_bins, n_tramos) de `espectrograma`; vecindad en (bins, tramos); umbral en dB sobre la mediana | picos: (n_picos, 2) int64, columnas (tramo, bin), ordenados por tramo y luego bin |
 | `filtros.py` | `fir_pasabajos(fc, fs, n_coef, ventana="hamming")` | fc, fs en Hz (0 < fc < fs/2); n_coef: int; ventana: `"rect"`, `"hann"` o `"hamming"` | h: (n_coef,) float, simétrico, suma 1 |
 | `filtros.py` | `fir_pasaaltos(fc, fs, n_coef, ventana="hamming")` | igual que el pasabajos; n_coef **impar** | h: (n_coef,) float |
 | `filtros.py` | `fir_pasabanda(f1, f2, fs, n_coef, ventana="hamming")` | f1 < f2 en Hz; fs en Hz; n_coef: int | h: (n_coef,) float |
