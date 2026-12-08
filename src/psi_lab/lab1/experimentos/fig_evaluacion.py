@@ -9,8 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from scipy.ndimage import maximum_filter
-from psi_lab.lab1.caso_audio import buscar, construir_base, espectrograma, preprocesar
+from psi_lab.lab1.caso_audio import buscar, construir_base, espectrograma, preprocesar, constelacion
 from psi_lab.lab1.datos import cargar_audio, descargar_canciones
 
 FS = 11025 #frecuencia de muestreo despues de preprocesar
@@ -27,19 +26,10 @@ def agregar_ruido(x, snr_db, rng):
     ruido = rng.standard_normal(len(x)) * np.sqrt(p_ruido) #sigma = raiz de la potencia
     return x + ruido
 
-#temporal
-def _constelacion_temp(S, vecindad=(31,11), umbral_db=10):
-    """picos (tramo, bin) de S: maximos locales en una vecindad y sobre un umbral"""
-    S_db = 20 * np.log10(S + 1e-12) #magnitud en dB
-    es_maximo = S == maximum_filter(S, size=vecindad) #mayor o igual que todos sus vecinos
-    sobre_umbral = S_db > np.median(S_db) + umbral_db #descarta el piso de ruido
-    bins, tramos = np.nonzero(es_maximo & sobre_umbral) #posiciones que cumplen ambas
-    return np.column_stack([tramos, bins]) #formato (tramo, bin) que usa buscar
-
 def picos_de(x):
     """picos de la contelacion de una señal ya preprocesada (mono, 11025 Hz)"""
     _,_, S = espectrograma(x, FS, H=H)
-    return _constelacion_temp(S)
+    return constelacion(S)
 
 def evaluar(canciones, tabla, duraciones=(2, 5, 10), snrs=(10, 0, -5),
             n_por_condicion=50, semilla=0):
