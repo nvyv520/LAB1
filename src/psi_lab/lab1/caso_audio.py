@@ -296,3 +296,49 @@ def buscar(tabla, picos, fs=11025, H=512, **params):
     # desfase en tramos (a segundos)
     inicio = mejor_desf[ganador] * H / fs
     return ganador, float(inicio), votos[ganador], segundo
+
+
+
+# reconocer
+
+#picos de un audio: todo lo anterior a las huellas
+def picos_de_audio(x, fs):
+    """ Preprocesa el audio, calcula su espectrograma y saca la constelacion
+
+    x: audio (n, ) o (n, canales), fs: Hz
+
+    Retorna picos: (n_picos, 2) int, (tramo, bin)
+    """
+    # mono y a 11025 Hz
+    y = preprocesar(x, fs)
+
+    # espectrograma y maximos locales
+    t, f, S = espectrograma(y, 11025)
+    return constelacion(S)
+
+
+# indexar
+def indexar(canciones, fs):
+    """ canciones: lista de audios, el id de cada cancion es su posicion
+    fs: Hz de los audios
+
+    Retorna tabla: dict hash -> lista de (id_cancion, t1)
+    """
+    lista_picos = []
+    for x in canciones:
+        lista_picos.append(picos_de_audio(x, fs))
+    return construir_base(lista_picos)
+
+
+# reconocer de que cancion es un fragmento y en que segundo empieza
+def reconocer(fragmento, fs, base):
+    """ fragmento: audio (n, ) o (n, canales), fs: Hz, base: tabla de indexar
+
+    Retorna (id_cancion, segundo_inicio, puntaje):
+        id_cancion: indice de la cancion reconocida (-1 si no hay coincidencias)
+        segundo_inicio: segundo de la cancion donde empieza el fragmento
+        puntaje: coincidencias con el mismo desfase
+    """
+    picos = picos_de_audio(fragmento, fs)
+    id_cancion, inicio_s, votos, _ = buscar(base, picos)
+    return id_cancion, inicio_s, votos
