@@ -1,15 +1,15 @@
 """Análisis espectral de una canción real (B2): justifica fs = 11 025 Hz."""
+import os
 from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.signal import resample_poly
 
-from psi_lab.lab1.datos import cargar_audio
+from psi_lab.lab1.datos import cargar_audio, descargar_canciones
 from psi_lab.lab1.caso_audio import espectrograma
 
-# archivo de la cancion, fs a la que queremos bajar y carpeta de figuras
-RUTA = "data/cancion.mp3"
+# fs a la que queremos bajar y carpeta de figuras
 FS_OBJETIVO = 11025
 CARPETA = Path("resultados/figuras")
 
@@ -19,7 +19,10 @@ def main():
     CARPETA.mkdir(parents=True, exist_ok=True)
 
     # Cargar y pasar a mono
-    x, fs0 = cargar_audio(RUTA)
+    # la cancion se toma de datos.py (PSI_LAB_SINTETICAS=1 usa una sintetica)
+    sinteticas = os.environ.get("PSI_LAB_SINTETICAS", "0") == "1"
+    ruta = descargar_canciones("data", 1, sinteticas=sinteticas)[0]
+    x, fs0 = cargar_audio(ruta)
     print("fs original:", fs0, "Hz | duración:", round(len(x) / fs0, 1), "s | forma:", x.shape)
     # si es estereo se promedian los dos canales
     if x.ndim == 2:
