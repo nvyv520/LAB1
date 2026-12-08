@@ -6,7 +6,8 @@ para agregar un experimento nuevo: importarlo y sumarlo a la lista de main()
 import time
 from pathlib import Path
 
-from psi_lab.lab1.experimentos import fig_dft, fig_evaluacion, fig_filtros, fig_muestreo
+from psi_lab.lab1.experimentos import (fig_convolucion, fig_dft, fig_evaluacion,
+                                        fig_filtros, fig_muestreo)
 
 FIG = Path("resultados/figuras")
 TAB = Path("resultados/tablas")
@@ -25,6 +26,7 @@ def main():
     experimentos = [ #(nombre, funcion que lo genera)
         ("Tarea 1: muestreo", _muestreo),
         ("Tarea 2: DFT", fig_dft.main),
+        ("Tarea 3: convolucion", fig_convolucion.main),
         ("Tarea 4: filtros FIR", fig_filtros.main),
         ("Caso B: evaluacion", fig_evaluacion.main),
     ]
