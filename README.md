@@ -1,1 +1,67 @@
 # LAB-1-PSI
+Opción B: Audio: reconocimiento por huella acústica (“mini-Shazam”)
+
+Reconoce un fragmento de un audio usando la constelación de picos del espectrograma y hashes de pares de picos.
+
+## Instalación
+
+Requiere Python 3.12. Las dependencias necesarias se instalan con: 
+
+```bash
+pip install -e ".[test]"
+```
+
+## Uso
+
+Para correr las pruebas:
+
+```bash
+pytest
+```
+
+Para generar las figuras de un experimento:
+
+```bash
+python -m psi_lab.lab1.experimentos.fig_dft
+```
+
+## Docker
+
+Para correr todas las pruebas:
+
+```bash
+docker compose run --rm tests
+```
+
+Para generar todas las figuras y tablas del laboratorio (quedan en `resultados/`):
+
+```bash
+docker compose run --rm lab1
+```
+
+## Espectrograma
+
+Ubicado en `caso_audio.py` divide la señal en tramos y aplica una ventana de Hann a cada uno, calculando su espectro con el uso de `np.fft.rfft`.
+
+Usa N = 2048, H = 512 y fs = 11025 Hz
+
+Cuenta con una resolucion en frecuencia de Δf = fs/N ≈ 5,4 Hz, lo cual es suficiente para separar notas cercanas. Cada tramo dura N/fs ≈ 186 ms y el paso entre cada uno es de H/fs ≈ 46 ms
+
+## Tarea 2
+
+Se generan 4 figuras en `resultados/figuras/`:
+- `t2_tiempos_dft.png`: tiempo de la DFT propia vs `np.fft.fft` en log-log
+- `t2_resolucion.png`: tonos de 50 y 52 Hz con distintas duraciones (Δf = 1/T)
+- `t2_relleno_ceros.png`: relleno con ceros
+- `t2_fuga_ventanas.png`: fuga espectral con ventana rectangular vs Hann
+
+## Funciones 
+
+| Archivo | Función | Entrada | Salida |
+|---|---|---|---|
+| `dft.py` | `ventana(N, tipo="rect")` | N: int; tipo: `"rect"`, `"hann"` o `"hamming"` | (N,) float |
+| `dft.py` | `dft(x)` | x: (N,) real o complejo | X: (N,) complejo |
+| `dft.py` | `idft(X)` | X: (N,) complejo | x: (N,) complejo |
+| `dft.py` | `fft(x)` | x: (N,), radix-2 si N es potencia de 2 | X: (N,) complejo |
+| `dft.py` | `espectro(x, fs, ventana="rect", nfft=None)` | x: (n,) real; fs en Hz; nfft ≥ n rellena con ceros | `(f, A)`: f en Hz (nfft//2+1,), A amplitud de un lado |
+| `caso_audio.py` | `espectrograma(x, fs, N=2048, H=512, ventana="hann")` | x: (n,) mono; fs en Hz; N y H en muestras | `(t, f, S)`: t en s (n_tramos,), f en Hz (N//2+1,), S float64 ≥ 0 (n_bins, n_tramos), magnitud lineal |
