@@ -40,8 +40,12 @@ def fig_tiempos(reps=5):
     plt.figure()
     plt.loglog(Ns, t_dft, "o-", base=2, label=f"dft propia (pendiente {p_dft:.2f})")
     plt.loglog(Ns, t_np, "s-", base=2, label=f"np.fft.fft (pendiente {p_np:.2f})")
-    plt.xlabel("N"); plt.ylabel("tiempo [s]"); plt.legend(); plt.grid(True, which="both")
-    plt.savefig(FIG / "t2_tiempos_dft.png", dpi=150); plt.close()
+    plt.xlabel("N")
+    plt.ylabel("tiempo [s]")
+    plt.legend()
+    plt.grid(True, which="both")
+    plt.savefig(FIG / "t2_tiempos_dft.png", dpi=150)
+    plt.close()
 
 
 # para mostarr que dos tonos cercanos se separan con distinta duracion
@@ -52,8 +56,12 @@ def fig_resolucion():
         f, a = espectro(_tono(T, 50) + _tono(T, 52), FS, ventana="rect")
         plt.plot(f, a, ".-", label=f"T = {T} s (Δf = {1/T:.2f} Hz)")
     
-    plt.xlim(40, 62); plt.xlabel("f [Hz]"); plt.ylabel("amplitud"); plt.legend()
-    plt.savefig(FIG / "t2_resolucion.png", dpi=150); plt.close()
+    plt.xlim(40, 62)
+    plt.xlabel("f [Hz]")
+    plt.ylabel("amplitud")
+    plt.legend()
+    plt.savefig(FIG / "t2_resolucion.png", dpi=150)
+    plt.close()
 
 
 # compara el espectro con y sin relleno de ceros
@@ -68,8 +76,12 @@ def fig_relleno():
     f, a = espectro(x, FS, ventana="rect", nfft=8 * N)
 
     plt.plot(f, a, "-", label=f"nfft = 8N = {8 * N}")
-    plt.xlim(30, 72); plt.xlabel("f [Hz]"); plt.ylabel("amplitud"); plt.legend()
-    plt.savefig(FIG / "t2_relleno_ceros.png", dpi=150); plt.close()
+    plt.xlim(30, 72)
+    plt.xlabel("f [Hz]")
+    plt.ylabel("amplitud")
+    plt.legend()
+    plt.savefig(FIG / "t2_relleno_ceros.png", dpi=150)
+    plt.close()
 
 
 # compara la fuga espectral de la ventana rectangular y la de hann
@@ -83,15 +95,22 @@ def fig_fuga():
         # se pasa a dB para ver el tono debil de 80 Hz
         plt.plot(f, 20 * np.log10(a + 1e-12), label=v)
 
-    plt.xlim(0, 150); plt.ylim(-120, 5)
-    plt.xlabel("f [Hz]"); plt.ylabel("amplitud [dB]"); plt.legend()
-    plt.savefig(FIG / "t2_fuga_ventanas.png", dpi=150); plt.close()
+    plt.xlim(0, 150)
+    plt.ylim(-120, 5)
+    plt.xlabel("f [Hz]")
+    plt.ylabel("amplitud [dB]")
+    plt.legend()
+    plt.savefig(FIG / "t2_fuga_ventanas.png", dpi=150)
+    plt.close()
 
 
 # crea la carpeta y genera todas las figuras
 def main():
     FIG.mkdir(parents=True, exist_ok=True)
-    fig_tiempos(); fig_resolucion(); fig_relleno(); fig_fuga()
+    fig_tiempos()
+    fig_resolucion()
+    fig_relleno()
+    fig_fuga()
     print("Figuras de la Tarea 2 guardadas en", FIG)
 
 

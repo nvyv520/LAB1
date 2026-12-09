@@ -125,7 +125,8 @@ def main():
     """crea las carpetas y genera las figuras y la tabla de la Tarea 3"""
     FIG.mkdir(parents=True, exist_ok=True)
     TAB.mkdir(parents=True, exist_ok=True)
-    fig_circular_vs_lineal(); fig_tiempos()
+    fig_circular_vs_lineal()
+    fig_tiempos()
     print("Figuras y tabla de la Tarea 3 guardadas en", FIG, "y", TAB)
 
 

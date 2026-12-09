@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy.signal import firwin
 
-from psi_lab.lab1 import caso_audio, filtros
+from psi_lab.lab1 import filtros
 from psi_lab.lab1.caso_audio import a_mono, preprocesar, remuestrear
 from psi_lab.lab1.muestreo import frecuencia_alias
 

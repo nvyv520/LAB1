@@ -133,7 +133,9 @@ def main():
     """crea las carpetas y genera todas las figuras y la tabla de la Tarea 4"""
     FIG.mkdir(parents=True, exist_ok=True)
     TAB.mkdir(parents=True, exist_ok=True)
-    fig_filtros_derivados(); fig_pasabajos_ncoef_ventana(); fig_chirp()
+    fig_filtros_derivados()
+    fig_pasabajos_ncoef_ventana()
+    fig_chirp()
     print("Figuras y tabla de la Tarea 4 guardadas en", FIG, "y", TAB)
 
 
