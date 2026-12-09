@@ -119,3 +119,55 @@ def test_reconocer_desde_audio():
     assert error_s < H / FS
     assert puntaje > 10
 
+
+
+# prueba de integracion
+# nivel 1 (desde picos sinteticos hasta metricas)
+
+# cancion falsa (un pico por tramo en un bin al azar)
+def picos_falsos(n_tramos, semilla):
+    random.seed(semilla)
+    picos = []
+    for t in range(n_tramos):
+        f = random.randint(20, 900)
+        picos.append([t, f])
+    return picos
+
+
+# fragmento con ruido 
+def fragmento_ruidoso(picos, desde, largo, prob, n_falsos):
+    frag = []
+    for t, f in picos:
+        if desde <= t < desde + largo and random.random() < prob:
+            frag.append([t - desde, f])
+    for i in range(n_falsos):
+        frag.append([random.randint(0, largo - 1), random.randint(20, 900)])
+    return frag
+ 
+ 
+def test_nivel1_exactitud_y_error_desde_picos():
+    # base con 5 canciones falsas de 600 tramos (aprox 28s)
+    canciones = []
+    for semilla in range(5):
+        canciones.append(picos_falsos(600, semilla))
+    tabla = construir_base(canciones)
+    # 4 fragmentos de 110 tramos por cancion, con ruido
+    random.seed(123)
+    aciertos = 0
+    total = 0
+    errores = []
+    for id_cancion in range(5):
+        for desde in [0, 100, 250, 450]:
+            frag = fragmento_ruidoso(canciones[id_cancion], desde, 110, 0.7, 30)
+            id_, inicio_s, _, _ = buscar(tabla, frag)
+            total += 1
+            if id_ == id_cancion:
+                aciertos += 1
+                errores.append(abs(inicio_s - desde * H / FS))
+    # metricas de exactitud y error 
+    exactitud = aciertos / total
+    error_medio = sum(errores) / len(errores)
+
+    assert exactitud >= 0.95
+    assert error_medio < H / FS
+ 
