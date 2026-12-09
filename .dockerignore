@@ -3,3 +3,11 @@ data/
 __pycache__/
 *.egg-info/
 .pytest_cache/
+.venv/
+venv/
+.idea/
+.vscode/
+resultados/
+informe/
+*.log
+lab1.pdf

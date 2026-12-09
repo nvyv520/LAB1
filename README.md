@@ -1,4 +1,6 @@
 # LAB-1-PSI
+
+[![CI](https://github.com/nvyv520/LAB-1-PSI/actions/workflows/ci.yml/badge.svg)](https://github.com/nvyv520/LAB-1-PSI/actions/workflows/ci.yml)
 Opción B: Audio: reconocimiento por huella acústica (“mini-Shazam”)
 
 Reconoce un fragmento de un audio usando la constelación de picos del espectrograma y hashes de pares de picos.
@@ -17,6 +19,12 @@ Para correr las pruebas:
 
 ```bash
 pytest
+```
+
+Para revisar el estilo del código:
+
+```bash
+ruff check .
 ```
 
 Para generar las figuras de un experimento:
