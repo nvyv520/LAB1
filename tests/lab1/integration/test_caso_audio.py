@@ -83,7 +83,8 @@ def test_cancion_no_esta_en_la_base():
     tabla, _ = base_tres_canciones()
     #una cancion distinta
     otra = cancion_de_tonos(5, 99)
-    id_, inicio_s, votos, segundo = buscar(tabla, picos_de_señal(otra))
+    _, _, votos, _ = buscar(tabla, picos_de_señal(otra))
+    assert votos < 5
 
 
 # reconocer
