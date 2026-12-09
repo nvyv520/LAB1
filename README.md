@@ -63,6 +63,48 @@ Se generan con `python -m psi_lab.lab1.experimentos.fig_constelacion`:
 - `b3_constelacion.png`: picos sobre el espectrograma de los primeros 10 s de una canción
 - `b3_barrido_constelacion.png` y `resultados/tablas/b3_barrido_constelacion.csv`: picos por segundo, tamaño de la base y exactitud (fragmentos de 2 s con SNR 0 dB) para 4 vecindades y 4 umbrales
 
+## Huellas y búsqueda
+
+Ubicadas en `caso_audio.py`. Cada pico ancla (t1, f1) se empareja con hasta F = 10 picos (t2, f2) de una zona objetivo de 1 a 63 tramos después (≈ 46 ms a 2,9 s) y a lo más 150 bins de distancia (≈ ±807 Hz). Cada par da el hash `(f1, f2, t2 - t1)`, que se guarda junto a `(id_cancion, t1)` en un diccionario. Para buscar un fragmento se arma, por canción, el histograma de desfases `t_cancion - t_fragmento`: gana la canción con más votos en un mismo desfase, y ese desfase da el segundo de inicio.
+
+| Función | Retorna |
+|---|---|
+| `huellas(picos, fan_out, dt_min, dt_max, df_max)` | lista de `(hash, t1)`, con `hash = (f1, f2, t2 - t1)` |
+| `agregar_cancion(tabla, id_cancion, picos)` | cantidad de hashes agregados a `tabla` |
+| `construir_base(lista_picos)` | `tabla`: dict hash -> lista de `(id_cancion, t1)` |
+| `desfases_por_cancion(tabla, picos)` | dict id_cancion -> desfases en tramos |
+| `buscar(tabla, picos, fs, H)` | `(id, inicio_s, votos, segundo)`, con `id = -1` si no hay coincidencias |
+| `picos_de_audio(x, fs)` | picos `(n, 2)` int `(tramo, bin)` del audio |
+| `indexar(canciones, fs)` | `tabla` armada desde una lista de audios (el id es la posición) |
+| `reconocer(fragmento, fs, base)` | `(id_cancion, segundo_inicio, puntaje)` |
+
+Ejemplo:
+
+```python
+from psi_lab.lab1.caso_audio import indexar, reconocer
+
+base = indexar(canciones, fs)
+id_cancion, segundo_inicio, puntaje = reconocer(fragmento, fs, base)
+```
+
+Se genera con `python -m psi_lab.lab1.experimentos.fig_busqueda`:
+- `b5_histograma_desfases.png`: histograma de desfases de la canción correcta vs. una incorrecta
+
+## Parámetros
+
+Los parámetros del caso B están en `src/psi_lab/lab1/config.py` y las funciones los usan como valores por defecto.
+
+| Parámetro | Valor | Uso |
+|---|---|---|
+| `FS` | 11025 | frecuencia de muestreo después de preprocesar (Hz) |
+| `N`, `H` | 2048, 512 | largo y salto de los tramos del espectrograma |
+| `VENTANA` | `"hann"` | ventana de cada tramo |
+| `VECINDAD` | (21, 11) | vecindad del máximo local (bins, tramos) |
+| `UMBRAL_DB` | 10.0 | dB sobre la mediana del espectrograma |
+| `F` | 10 | picos emparejados con cada ancla |
+| `DT_MIN`, `DT_MAX` | 1, 63 | zona objetivo en tramos |
+| `DF_MAX` | 150 | zona objetivo en bins |
+
 ## Tarea 2
 
 Se generan 4 figuras en `resultados/figuras/`:
@@ -111,3 +153,11 @@ Se genera con `python -m psi_lab.lab1.experimentos.fig_evaluacion`: fragmentos d
 | `filtros.py` | `fir_rechazabanda(f1, f2, fs, n_coef, ventana="hamming")` | f1 < f2 en Hz; n_coef **impar** | h: (n_coef,) float |
 | `filtros.py` | `respuesta_frecuencia(h, fs, n=4096)` | h: (M,) float; fs en Hz; n: int | `(f, H)`: f en Hz (n,) de 0 a fs/2; H (n,) complejo |
 | `filtros.py` | `filtrar(x, h)` | x: (N,) float; h: (M,) float | y: (N,) float, retardo (M−1)/2 compensado |
+| `caso_audio.py` | `huellas(picos, fan_out=10, dt_min=1, dt_max=63, df_max=150)` | picos: (n_picos, 2) int (tramo, bin) de `constelacion`; zona objetivo en tramos y bins | lista de `(hash, t1)`, hash = `(f1, f2, t2 − t1)` en bins y tramos |
+| `caso_audio.py` | `agregar_cancion(tabla, id_cancion, picos)` | tabla: dict; id_cancion: int; picos de la canción | int: hashes agregados; modifica `tabla` |
+| `caso_audio.py` | `construir_base(lista_picos)` | lista con los picos de cada canción (el id es la posición) | tabla: dict hash → lista de `(id_cancion, t1)` |
+| `caso_audio.py` | `desfases_por_cancion(tabla, picos)` | tabla de `construir_base`; picos del fragmento | dict id_cancion → (k,) int64, desfases t_canción − t_fragmento en tramos |
+| `caso_audio.py` | `buscar(tabla, picos, fs=11025, H=512)` | tabla; picos del fragmento; fs en Hz; H en muestras | `(id, inicio_s, votos, segundo)`: id = −1 si no hay coincidencias; inicio en s |
+| `caso_audio.py` | `picos_de_audio(x, fs)` | x: (n,) o (n, canales); fs en Hz | picos: (n_picos, 2) int (tramo, bin) |
+| `caso_audio.py` | `indexar(canciones, fs)` | lista de audios; fs en Hz | tabla: dict hash → lista de `(id_cancion, t1)` |
+| `caso_audio.py` | `reconocer(fragmento, fs, base)` | fragmento: (n,) o (n, canales); fs en Hz; base de `indexar` | `(id_cancion, segundo_inicio, puntaje)` |
