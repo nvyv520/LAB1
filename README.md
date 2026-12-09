@@ -46,6 +46,13 @@ Para probar rapido sin descargar:
 PSI_LAB_SINTETICAS=1 docker compose run --rm lab1   # canciones sinteticas
 PSI_LAB_N=50 docker compose run --rm lab1           # cantidad de canciones (por defecto 30)
 ```
+## Datos
+
+`datos.py` prepara las canciones. `descargar_canciones(destino, n)` baja `fma_small` una sola vez a `data/_cache` y deja `n` clips de 44,1 kHz en `data/canciones`. La lista es fija: archivos ordenados por nombre y barajados con la semilla 13318, descartando los que no están a 44,1 kHz. Con `sinteticas=True` genera canciones sintéticas sin descargar. `cargar_audio(ruta)` lee WAV (biblioteca estándar) y MP3 (con `ffmpeg`, solo para decodificar) como float64 en [−1, 1].
+
+## Preprocesamiento
+
+Ubicado en `caso_audio.py`. `a_mono` promedia los canales. `remuestrear` filtra con un pasabajos FIR (fc = 0,9·fs_out/2 ≈ 4 961 Hz, 301 coeficientes, ventana Hamming) y diezma de 44 100 a 11 025 Hz (factor 4); sin el filtro, un tono de 8 kHz aparece en 3 025 Hz. `preprocesar` encadena ambos pasos. Los valores están en las constantes `ANTIALIASING_*` de `caso_audio.py`.
 
 ## Espectrograma
 
@@ -62,6 +69,7 @@ Ubicada en `caso_audio.py`, toma como picos los máximos locales del espectrogra
 Se generan con `python -m psi_lab.lab1.experimentos.fig_constelacion`:
 - `b3_constelacion.png`: picos sobre el espectrograma de los primeros 10 s de una canción
 - `b3_barrido_constelacion.png` y `resultados/tablas/b3_barrido_constelacion.csv`: picos por segundo, tamaño de la base y exactitud (fragmentos de 2 s con SNR 0 dB) para 4 vecindades y 4 umbrales
+
 
 ## Huellas y búsqueda
 
@@ -104,6 +112,14 @@ Los parámetros del caso B están en `src/psi_lab/lab1/config.py` y las funcione
 | `F` | 10 | picos emparejados con cada ancla |
 | `DT_MIN`, `DT_MAX` | 1, 63 | zona objetivo en tramos |
 | `DF_MAX` | 150 | zona objetivo en bins |
+
+## Tarea 1
+
+Se generan con `python -m psi_lab.lab1.experimentos.fig_muestreo`:
+- `tabla_tarea1_alias.csv` y `.md`: frecuencia medida con el espectro vs. predicha por `frecuencia_alias` para 3, 7, 13 y 23 Hz con fs = 10 Hz
+- `fig_tarea1_muestras_identicas.png`: 3 y 13 Hz dan las mismas muestras; 7 Hz, con signo invertido
+- `fig_tarea1_espectros_alias.png`: espectro de las cuatro frecuencias, todas con pico en 3 Hz
+- `fig_b1_demo_antialiasing.png`: tono de 8 kHz diezmado sin y con filtro
 
 ## Tarea 2
 
@@ -153,6 +169,14 @@ Se genera con `python -m psi_lab.lab1.experimentos.fig_evaluacion`: fragmentos d
 | `filtros.py` | `fir_rechazabanda(f1, f2, fs, n_coef, ventana="hamming")` | f1 < f2 en Hz; n_coef **impar** | h: (n_coef,) float |
 | `filtros.py` | `respuesta_frecuencia(h, fs, n=4096)` | h: (M,) float; fs en Hz; n: int | `(f, H)`: f en Hz (n,) de 0 a fs/2; H (n,) complejo |
 | `filtros.py` | `filtrar(x, h)` | x: (N,) float; h: (M,) float | y: (N,) float, retardo (M−1)/2 compensado |
+| `muestreo.py` | `muestrear(fun, fs, duracion)` | fun: función vectorizada de t en s; fs en Hz; duracion en s | `(t, x)`: float64 (N,), N = round(duracion·fs) |
+| `muestreo.py` | `frecuencia_alias(f, fs)` | f, fs en Hz (escalar o arreglo) | frecuencia aparente en [0, fs/2] |
+| `caso_audio.py` | `a_mono(x)` | x: (n,) o (n, canales) | (n,) float64 |
+| `caso_audio.py` | `remuestrear(x, fs_in, fs_out=11025, h=None)` | x: (n,) mono; fs en Hz; h: FIR pasabajos opcional | (≈ n·fs_out/fs_in,) float64 |
+| `caso_audio.py` | `preprocesar(x, fs, h=None, fs_out=11025)` | x: (n,) o (n, canales) | mono a fs_out |
+| `datos.py` | `cancion_sintetica(duracion, fs, semilla)` | duracion en s; fs en Hz; semilla: int | x: (n,) float64 en [−1, 1] |
+| `datos.py` | `cargar_audio(ruta)` | ruta a WAV o MP3 | `(x, fs)`; x: (n,) o (n, canales) |
+| `datos.py` | `descargar_canciones(destino, n, url=FMA_URL, sinteticas=False)` | carpeta; n: int | lista de rutas |
 | `caso_audio.py` | `huellas(picos, fan_out=10, dt_min=1, dt_max=63, df_max=150)` | picos: (n_picos, 2) int (tramo, bin) de `constelacion`; zona objetivo en tramos y bins | lista de `(hash, t1)`, hash = `(f1, f2, t2 − t1)` en bins y tramos |
 | `caso_audio.py` | `agregar_cancion(tabla, id_cancion, picos)` | tabla: dict; id_cancion: int; picos de la canción | int: hashes agregados; modifica `tabla` |
 | `caso_audio.py` | `construir_base(lista_picos)` | lista con los picos de cada canción (el id es la posición) | tabla: dict hash → lista de `(id_cancion, t1)` |
