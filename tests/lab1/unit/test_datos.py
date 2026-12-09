@@ -62,7 +62,9 @@ def test_cargar_audio_wav_24_bits(tmp_path):
     v = np.array([0, 1, -1, 4194304, -4194304, 8388607, -8388608], dtype=np.int32)
     b = np.stack([v & 255, (v >> 8) & 255, (v >> 16) & 255], axis=1).astype(np.uint8)
     with wave.open(str(tmp_path / "x.wav"), "wb") as w:
-        w.setnchannels(1); w.setsampwidth(3); w.setframerate(8000)
+        w.setnchannels(1)
+        w.setsampwidth(3)
+        w.setframerate(8000)
         w.writeframes(b.tobytes())
     y, fs = cargar_audio(tmp_path / "x.wav")
     assert np.allclose(y, v / 8388608.0) and fs == 8000
