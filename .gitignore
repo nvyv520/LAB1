@@ -14,6 +14,7 @@ dist/
 
 # Datos del caso aplicado: no se versionan, los descarga o genera datos.py
 data/
+datos/
 *.mp3
 *.wav
 *.flac
@@ -25,4 +26,6 @@ resultados/
 # Sistema operativo
 .DS_Store
 Thumbs.db
-datos/
+
+# Claves y variables locales
+.env
